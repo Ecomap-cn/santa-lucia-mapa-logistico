@@ -1,0 +1,33 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mapa logístico | Santa Lúcia Madeiras</title><style>__LEAFLET_CSS__
+__APP_CSS__</style></head>
+<body>
+<header class="topbar"><div class="brand"><img class="brand-logo" width="530" height="156" src="data:image/png;base64,__BRAND_LOGO__" alt="Santa Lúcia Madeiras"></div><div class="head-divider"></div><div class="head-title">Mapa logístico <span>Gestão florestal</span></div><div class="top-right"><button id="summaryTop" class="top-button">Resumo da malha</button><button id="homeTop" class="top-button" title="Voltar ao portal" hidden>⌂ Portal</button></div></header>
+<main class="workspace">
+<aside class="sidebar" aria-label="Planejamento de rotas">
+ <div class="tabs"><button class="tab active" id="tabRoute">Rotas</button><button class="tab" id="tabSummary">Resumo</button></div>
+ <section id="routePanel" class="panel"><div class="section-title"><h1>Planejar percurso</h1><p>Escolha a origem e o destino da viagem.</p></div>
+ <div class="location-fields"><label for="origin"><span class="dot origin-dot"></span> Origem</label><select id="origin"></select><button id="swap" class="swap" title="Inverter origem e destino" aria-label="Inverter origem e destino">⇅</button>
+ <label for="dest"><span class="dot dest-dot"></span> Destino</label><select id="dest"></select></div>
+ <button class="primary" id="calculate">Calcular rotas <span>→</span></button>
+ <div id="routeStatus" role="status" class="status">Selecione um destino para consultar a malha.</div>
+ <div id="results" aria-live="polite"></div>
+
+ <div class="route-actions" id="routeActions" hidden><button id="routeFit" class="secondary">Enquadrar rota</button><button id="exportRoute" class="secondary">Exportar KML</button><button id="clear" class="link-button">Limpar rota</button></div>
+ <div class="route-note">Rota A: equilíbrio entre distância e asfalto (peso 2 para km não asfaltado). Desvio máximo de 10% e 8 km sobre a mais curta. Alternativas até 30% mais longas que a mais curta. Sem trânsito. Altimetria somente informativa, não altera a recomendação.</div>
+ </section>
+ <section id="summaryPanel" class="panel" hidden><div class="section-title"><h1>Resumo da malha</h1><p>Dados consolidados do cadastro florestal.</p></div><div id="summaryContent"></div></section>
+ <footer class="sidebar-footer"><span class="live-dot"></span><span>Rede logística cadastrada</span></footer>
+</aside>
+<section class="map-wrap" aria-label="Mapa interativo"><div class="map-stage"><div id="map"></div><div class="map-top"><div class="map-heading"><span class="map-icon">⌖</span><div><strong>Malha rodoviária</strong><small id="mapStat"></small></div></div><div class="map-top-actions"><button id="toggleElevation" class="map-btn profile-toggle" aria-controls="elevationPanel" aria-expanded="false" hidden>Ver perfil</button><button id="fitAll" class="map-btn" title="Enquadrar toda a rede">⌂ <span>Rede completa</span></button></div></div>
+ <div class="map-controls"><details open><summary>Camadas</summary><div class="layer-options"><label><input type="checkbox" id="showRoads" checked> Estradas</label><label><input type="checkbox" id="showFarms" checked> Fazendas</label><label><input type="checkbox" id="showPlant" checked> Indústria</label><label><input type="checkbox" id="showDest" checked> Destinos</label><label><input type="checkbox" id="showJunctions"> Entroncamentos</label><label><input type="checkbox" id="showLabels"> Rótulos</label><label><input type="checkbox" id="showRestrictions" checked> Sentidos únicos</label></div><label class="base-label" for="baseMap">Mapa base</label><select id="baseMap"><option value="sat">Satélite</option><option value="osm">Mapa de ruas</option><option value="none">Sem mapa base</option></select><small id="tileStatus"></small></details></div>
+ <div class="map-legend"><span><i class="line asphalt"></i>Asfalto</span><span><i class="line gravel"></i>Cascalho</span><span><i class="square"></i>Fazendas</span><span><i class="line restricted"></i>Sentido único</span></div>
+ </div>
+ <section id="elevationPanel" class="elevation-panel" hidden aria-label="Perfil altimétrico estimado">
+  <div class="elev-header"><div class="elev-title" id="elevTitle"></div><button id="closeElevation" class="secondary elev-close" aria-label="Ocultar perfil altimétrico">⌄ Ocultar</button></div>
+  <div id="elevMetrics" class="elev-metrics"></div>
+  <canvas id="elevationCanvas" role="img" aria-label="Perfil da altitude em função da distância"></canvas>
+  <div class="elev-footer"><div class="elev-legend"><span><i style="background:#507f66"></i>Asfalto</span><span><i style="background:#c28a51"></i>Cascalho</span></div><div id="elevReadout" class="elev-readout"></div></div>
+  <div id="elevCredit" class="summary-note"></div>
+ </section>
+</section></main>
+<script>__LEAFLET_JS__</script><script>const LOG_DATA=__DATA__;</script><script>__ROUTER__</script><script>__APP_JS__</script></body></html>

@@ -1,0 +1,70 @@
+MAPA LOGÍSTICO — SANTA LÚCIA MADEIRAS
+Versão experimental de altimetria — 29/12/2026 — logotipo e roteamento preservados
+
+ABRIR
+1. Extraia o ZIP numa pasta local.
+2. Abra index.html em Chrome, Edge ou Firefox. Não é necessário QGIS2Web. Para usar o mapa de ruas localmente, abra CMD na pasta do projeto e execute: py -m http.server 8000 --bind 127.0.0.1; acesse http://localhost:8000. O servidor OSM pode rejeitar solicitações diretas via file://.
+3. Selecione origem e destino (indústria, clientes e acessos de fazenda) e clique em Calcular rotas.
+O mapa cadastral e as rotas funcionam sem internet. As bases Satélite (Esri World Imagery) e Mapa de ruas (OpenStreetMap) exigem internet; escolha Sem mapa base se necessário.
+Use o botão Resumo para ver os números da rede e o botão Exportar KML para abrir a rota selecionada em outras ferramentas.
+Na lista de camadas, é possível exibir os entroncamentos, rótulos, fazendas e sentidos únicos.
+O mapa é um instrumento de planejamento: não inclui trânsito, restrições temporárias, capacidade de pontes ou condições de operação não cadastradas.
+
+PUBLICAR NO PORTAL
+Copie index.html para uma pasta do repositório do portal e crie um link para ela (por exemplo mapa_logistico/index.html).
+O HTML incorpora o logotipo oficial, os dados geográficos, os estilos e o Leaflet. Não há dependência de outros arquivos para executar a página.
+Opcionalmente, acrescente ?portal=../index.html ao endereço para habilitar o botão de retorno ao portal.
+Atenção: GitHub Pages público pode disponibilizar todo o cadastro geográfico, mesmo que a interface possua um campo de senha. Avalie acesso e privacidade antes de publicar. Nenhum repositório foi modificado.
+
+ATUALIZAR FUTURAMENTE
+Mantenha seus quatro GeoPackages como fontes oficiais no QGIS.
+- Estradas: TRECHO (ou ID_TRECHO), PAVIMENTO, RESTRICAO. EXT_KM é opcional para a geração, que recalcula distâncias geodésicas.
+- Pontos: ID_NO, Nome, Tipo. Tipos atuais: Entroncamento, Fazenda, Cliente, Indústria.
+- Fazendas: Fazenda, layer (opcional).
+- Indústria: polígono.
+Use identificadores permanentes e únicos, sem renumerar os existentes; novos trechos e nós recebem códigos novos.
+Cada extremo de linha precisa possuir um nó cadastrado; nós interiores devem estar sobre um trecho inequívoco. Um novo entroncamento deve segmentar todas as estradas que se conectam fisicamente. Não conecte cruzamentos sem acesso físico.
+Para rotas de mão única, use SENTIDO UNICO N036-N037 (ou com Ú); os códigos devem corresponder às extremidades do trecho. Ausência de restrição: SEM RESTRIÇÃO.
+Os arquivos de origem podem usar SRCs diferentes; a geração reprojeta para EPSG:31982 e converte a visualização para coordenadas geográficas.
+Execute atualizar.py pelo ambiente Python do QGIS/OSGeo4W com GDAL (osgeo) e pyproj disponíveis, ou peça a atualização pelo ChatGPT enviando as quatro camadas:
+python atualizar.py --estradas "estradas.gpkg" --pontos "pontos.gpkg" --fazendas "fazendas.gpkg" --industria "industria.gpkg"
+A tolerância padrão é 0,10 m. Use --tolerancia somente após conferir a geometria.
+O gerador não altera os GeoPackages; produz novo index.html e recusa ambiguidades, IDs duplicados, geometrias impróprias, restrições incompatíveis e redes que não tenham ligação de ida e volta com a indústria.
+No ZIP, source/ contém o código-fonte editável e a licença do Leaflet. O HTML da versão atual contém os dados reais.
+
+CRITÉRIOS DE ROTEAMENTO
+Rota A: minimiza a pontuação ponderada de 1 por km de asfalto e 2 por km de pavimento não asfaltado, dentro de dois limites simultâneos: no máximo 10% e 8 km adicionais em relação à rota de menor distância (Dijkstra). Em caso de empate de pontuação, vence a menor distância. A seleção usa busca de caminhos sem ciclos com limites inferiores de distância/pontuação e respeita mãos únicas. A pontuação é um critério relativo de preferência viária, não representa minutos, reais ou consumo.
+Rotas B e C: quando A não for a rota de menor distância, B é sempre a de menor distância. As demais alternativas são obtidas por Yen (até 80 candidatos em ordem de distância) e classificadas pela mesma pontuação ponderada; a distância máxima é 30% acima da menor, e as rotas restantes devem ter pelo menos 5% de diferença de trajeto em relação às já exibidas. A ausência de alternativa não representa prova de inexistência de todo caminho possível.
+Os critérios são configuráveis em ROUTE_POLICY, no arquivo source/router.js. Altimetria e declividade são exibidas apenas para análise, ainda não entram no custo de roteamento; trânsito, estado das estradas e custos reais também não entram no cálculo.
+Os IDs dos seis trechos cortados virtualmente recebem sufixos internos (-1, -2); os IDs originais permanecem na fonte e no mapa.
+As extensões por pavimento em cada rota somam a distância geodésica dos segmentos reais, antes do arredondamento.
+
+VALIDAÇÃO DA VERSÃO
+121 trechos de origem; 127 arestas de roteamento; 115 nós; 40 origens/destinos selecionáveis.
+77 polígonos de fazendas e 1 polígono industrial.
+635,447 km de malha (440,404 asfalto; 195,043 cascalho).
+Todas as 1.560 combinações direcionadas entre os 40 locais selecionáveis foram testadas no motor JavaScript, sem falhas; 1.018 têm alternativas encontradas e 204 têm recomendação diferente da mais curta. A recomendação foi comparada com enumeração independente de todos os caminhos sem ciclos dentro do limite de distância, para todas as combinações, confirmando a pontuação ótima em cada uma.
+A interface não pôde ser renderizada no navegador de teste deste ambiente (executável ausente); os scripts foram conferidos sintaticamente e o algoritmo foi testado. Confira a aparência e o carregamento das bases no seu navegador antes de publicar.
+
+ALTIMETRIA EXPERIMENTAL
+Foi usado o Copernicus DEM GLO-30, modelo digital de superfície, com resolução nominal de cerca de 30 m, disponível publicamente por meio da AWS. Não é MDT de 1 m, nem levantamento do greide da estrada. Vegetação, infraestrutura, pontes, data de aquisição e a resolução do raster podem afetar os valores; os resultados devem ser usados para comparação preliminar, sem decisões de segurança ou trafegabilidade. Não houve mudança de classificação das rotas nesta versão.
+As 127 arestas têm 21.368 amostras de elevação, com cotas brutas entre 621,4 e 1.111,0 m. Pontos a intervalos de até 30 m, amostragem bilinear; cotas coincidentes nos nós. A subida e descida acumuladas utilizam perfil suavizado com média espacial contínua de 90 m, juntando os trechos no sentido efetivo da rota. A rampa de subida é a maior variação positiva aproximada ao longo de uma janela de 120 m sobre o perfil suavizado, e não a máxima inclinação pontual da estrada.
+O perfil altimétrico da rota selecionada aparece em um painel horizontal abaixo da área cartográfica, sem sobrepor a legenda ou a escala. O botão Ver perfil/Ocultar perfil controla a visibilidade, e o mapa recupera a área liberada. O gráfico redimensiona-se com a janela; suas escalas vertical e horizontal são independentes; diferenças de pavimento estão representadas pelas cores. O gráfico é interativo; passe o cursor para consultar a cota e a distância acumulada. Uma seta amarela acompanha a posição exata sobre a geometria da rota selecionada, orientada no sentido do deslocamento. Ela desaparece ao sair do gráfico; o mapa não é deslocado automaticamente.
+A localização no mapa foi validada nas 1.560 combinações direcionadas, com 3.384 rotas exibidas; os dados anteriores de geometria, rotas e elevação foram preservados.
+Os dados altimétricos já estão contidos no HTML, sem necessidade de carregar o raster no navegador.
+
+ATUALIZAR ALTIMETRIA
+A geração exige a malha atualizada e o DEM cobrindo toda a malha. O módulo altimetria.py amostra os rasters e falha se houver pontos sem cobertura.
+As três folhas utilizadas para esta versão:
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S28_00_W052_00_DEM/Copernicus_DSM_COG_10_S28_00_W052_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S28_00_W051_00_DEM/Copernicus_DSM_COG_10_S28_00_W051_00_DEM.tif
+https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S27_00_W052_00_DEM/Copernicus_DSM_COG_10_S27_00_W052_00_DEM.tif
+No QGIS, monte um mosaico virtual VRT com as folhas (NoData de saída -9999). Ou use GDAL: gdalbuildvrt -vrtnodata -9999 mosaico.vrt *.tif
+Depois execute:
+python atualizar.py --estradas "estradas.gpkg" --pontos "pontos.gpkg" --fazendas "fazendas.gpkg" --industria "industria.gpkg" --dem "mosaico.vrt"
+Para outro DEM, informe --dem-source, --dem-credit e --dem-step; valide a unidade da cota em metros, resolução, cobertura e metodologia.
+A fonte raster original não está incluída neste ZIP, pois os arquivos públicos totalizam cerca de 128 MB; os perfis derivados estão incluídos no HTML.
+Crédito exigido:
+produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved.
+DOI: https://doi.org/10.5270/ESA-c5d3d65
+Licença: https://documentation.dataspace.copernicus.eu/APIs/SentinelHub/Data/DEM/resources/license/License-COPDEM-30.pdf
